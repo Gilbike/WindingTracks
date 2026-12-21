@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="WindingTracks.CLI/WindingTracks.CLI.csproj" />
   <Project Path="WindingTracks.Puzzle/WindingTracks.Puzzle.csproj" />
 </Solution>
