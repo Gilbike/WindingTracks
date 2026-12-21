@@ -26,8 +26,7 @@ public class PuzzleGenerator
         var exit = new Int2(size / 2, size - 1);
 
         List<Track[,]> solutions = [];
-        GenerateSolution(ref solutions, new Track[size, size], exit, size, entry, entryFrom);
-        Console.WriteLine(solutions.Count);
+        GenerateSolution(solutions, new Track[size, size], exit, size, entry, entryFrom);
 
         var tracks = solutions[_random.Next(0, solutions.Count)];
         var puzzle = new Puzzle(size, entry, exit, tracks);
@@ -35,7 +34,7 @@ public class PuzzleGenerator
         return puzzle;
     }
 
-    private void GenerateSolution(ref List<Track[,]> solutions, Track[,] tracks, Int2 exitLocation, int size, Int2 position, Int2 from)
+    private void GenerateSolution(List<Track[,]> solutions, Track[,] tracks, Int2 exitLocation, int size, Int2 position, Int2 from)
     {
         if (position == exitLocation) // FIXME: this only works for when the exit is on the right side
         {
@@ -45,25 +44,25 @@ public class PuzzleGenerator
         }
 
         // TODO: remove magic numbers
+        var sides = ShuffleSides();
         for (int i = 0; i < 3; i++)
         {
-            var direction = DirectionFromSide(position - from, i);
-            var step = new Track(from, position + direction);
+            var side = sides[i];
+            var direction = DirectionFromSide(from - position, side);
+            var step = new Track(position, position + direction);
 
-            if (IsStepValid(position, step, tracks, exitLocation, size))
+            if (IsStepValid(step.To, tracks, size))
             {
                 tracks[position.X, position.Y] = step;
                 var tracksBranch = new Track[size, size];
                 Array.Copy(tracks, tracksBranch, tracks.Length);
-                GenerateSolution(ref solutions, tracksBranch, exitLocation, size, step.To, position);
+                GenerateSolution(solutions, tracksBranch, exitLocation, size, step.To, position);
             }
         }
     }
 
-    private static bool IsStepValid(Int2 location, Track currentStep, Track[,] tracks, Int2 exitLocation, int size)
+    private static bool IsStepValid(Int2 to, Track[,] tracks, int size)
     {
-        var to = currentStep.To;
-
         // track cannot lead out of the zone
         if (to.X < 0 || to.X >= size || to.Y < 0 || to.Y >= size)
         {
@@ -71,13 +70,7 @@ public class PuzzleGenerator
         }
 
         // track cannot lead to existing track that doesnt point to the current track
-        if (!tracks[to.X, to.Y].IsEmpty && tracks[to.X, to.Y].To != to)
-        {
-            return false;
-        }
-
-        // the current location is the exit location but it doesnt point toward the exit
-        if (location == exitLocation && to != exitLocation + new Int2(0, 1))
+        if (!tracks[to.X, to.Y].IsEmpty)
         {
             return false;
         }
@@ -94,4 +87,16 @@ public class PuzzleGenerator
         }
         return result;
     }
+
+    private int[] ShuffleSides()
+    {
+        int[] sides = [0, 1, 2];
+        for (int i = 2; i > 0; i--)
+        {
+            int j = _random.Next(0, i + 1);
+            (sides[j], sides[i]) = (sides[i], sides[j]);
+        }
+        return sides;
+    }
+
 }
