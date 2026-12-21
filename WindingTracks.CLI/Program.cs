@@ -1,46 +1,26 @@
-﻿using WindingTracks.Puzzle;
+﻿using System.Diagnostics;
+using WindingTracks.Puzzle;
+
+const int maxGridSize = 8;
+const int runsPerSize = 10;
 
 Console.WriteLine("Hello, WindingTracks");
 
+var sw = new Stopwatch();
 var generator = new PuzzleGenerator();
-var puzzle = generator.Generate(5);
 
-for (int i = 0; i < 5; i++)
+for (int size = 2; size <= maxGridSize; size++)
 {
-    for (int j = 0; j < 5; j++)
+    double runTimeSum = 0.0;
+    for (int run = 0; run < runsPerSize; run++)
     {
-        Console.Write("|");
-        if (puzzle.Tracks[i, j].IsEmpty)
-        {
-            Console.Write("x");
-        }
-        else
-        {
-            var to = new Int2(i, j) - puzzle.Tracks[i, j].To;
-            if (to.Y == 0)
-            {
-                if (to.X == -1)
-                {
-                    Console.Write("↓");
-                }
-                else if (to.X == 1)
-                {
-                    Console.Write("^");
-                }
-            }
-            else if (to.X == 0)
-            {
-                if (to.Y == -1)
-                {
-                    Console.Write(">");
-                }
-                else if (to.Y == 1)
-                {
-                    Console.Write("<");
-                }
-            }
-
-        }
+        sw.Start();
+        generator.Generate(size);
+        sw.Stop();
+        runTimeSum += sw.ElapsedMilliseconds;
+        sw.Reset();
     }
-    Console.Write("|\n");
+    double result = runTimeSum / runsPerSize;
+    Console.WriteLine($"Results for {size}x{size} grid: {result}ms average generation time");
 }
+
