@@ -1,0 +1,38 @@
+# Generated with Gemini
+
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.cs]
+# Allman opening braces on their own line (all constructs)
+csharp_new_line_before_open_brace = all
+
+# Standard C# block-continuation placement
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# Object and anonymous type initializers
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+
+# Block and switch indentation
+csharp_indent_block_contents = true
+csharp_indent_braces = false
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = flush_left
+
+# Modern C# style preferences (aligned with .NET conventions)
+csharp_style_namespace_declarations = file_scoped:suggestion
+csharp_prefer_braces = true:suggestion
+
+# Enable formatting rule enforcement during dotnet format / IDE cleanup
+dotnet_diagnostic.IDE0055.severity = suggestion
