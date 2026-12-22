@@ -3,15 +3,18 @@ namespace WindingTracks.Puzzle;
 public class PuzzleGenerator
 {
     private readonly Random _random;
+    private readonly PuzzleGeneratorOptions _options;
 
-    public PuzzleGenerator()
+    public PuzzleGenerator(PuzzleGeneratorOptions options)
     {
         _random = new Random();
+        _options = options;
     }
 
-    public PuzzleGenerator(int seed)
+    public PuzzleGenerator(PuzzleGeneratorOptions options, int seed)
     {
         _random = new Random(seed);
+        _options = options;
     }
 
     public Puzzle Generate(int size)
@@ -36,6 +39,11 @@ public class PuzzleGenerator
 
     private void GenerateSolution(List<Track[,]> solutions, Track[,] tracks, Int2 exitLocation, int size, Int2 position, Int2 from)
     {
+        if (solutions.Count >= _options.StopAfter)
+        {
+            return;
+        }
+
         if (position == exitLocation)
         {
             var previous = tracks[position.X, position.Y];
@@ -52,7 +60,7 @@ public class PuzzleGenerator
             var direction = DirectionFromSide(from - position, side);
             var step = new Track(position, position + direction);
 
-            if (IsStepValid(step.To, tracks, size))
+            if (IsStepValid(step.To, tracks, size) && solutions.Count < _options.StopAfter)
             {
                 var previous = tracks[position.X, position.Y];
 
