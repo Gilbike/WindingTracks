@@ -6,11 +6,17 @@ namespace WindingTracks.CLI;
 [MemoryDiagnoser]
 public class GeneratorBenchmark
 {
-    private PuzzleGenerator _generator;
+    private readonly PuzzleGenerator _generator;
 
     public GeneratorBenchmark()
     {
-        _generator = new PuzzleGenerator();
+        var options = new PuzzleGeneratorOptions
+        {
+            StopAfter = 1024,
+            RandomizedEntry = false,
+            RandomizedExit = false
+        };
+        _generator = new PuzzleGenerator(options);
     }
 
     [Params(2, 3, 4, 5, 6)]
