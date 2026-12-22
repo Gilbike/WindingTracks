@@ -97,7 +97,8 @@ public class PuzzleGenerator
 
         if (!_options.RandomizedExit)
         {
-            entry = new Int2(size - 1, size / 2);
+            exit = new Int2(size / 2, size - 1);
+            exitTo = new Int2(size / 2, size);
         }
         else
         {
