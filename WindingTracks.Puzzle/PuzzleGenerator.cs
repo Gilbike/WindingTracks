@@ -5,6 +5,11 @@ public class PuzzleGenerator
     private readonly Random _random;
     private readonly PuzzleGeneratorOptions _options;
 
+    private Int2 entry;
+    private Int2 entryFrom;
+    private Int2 exit;
+    private Int2 exitTo;
+
     public PuzzleGenerator(PuzzleGeneratorOptions options)
     {
         _random = new Random();
@@ -24,12 +29,10 @@ public class PuzzleGenerator
             throw new ArgumentException("puzzle size must be at least 2x2");
         }
 
-        var entry = new Int2(size - 1, size / 2);
-        var entryFrom = new Int2(size, size / 2);
-        var exit = new Int2(size / 2, size - 1);
+        GenerateEntryAndExit(size);
 
         List<Track[,]> solutions = [];
-        GenerateSolution(solutions, new Track[size, size], exit, size, entry, entryFrom);
+        GenerateSolution(solutions, new Track[size, size], size, entry, entryFrom);
 
         var tracks = solutions[_random.Next(0, solutions.Count)];
         var puzzle = new Puzzle(size, entry, exit, tracks);
@@ -37,17 +40,17 @@ public class PuzzleGenerator
         return puzzle;
     }
 
-    private void GenerateSolution(List<Track[,]> solutions, Track[,] tracks, Int2 exitLocation, int size, Int2 position, Int2 from)
+    private void GenerateSolution(List<Track[,]> solutions, Track[,] tracks, int size, Int2 position, Int2 from)
     {
         if (solutions.Count >= _options.StopAfter)
         {
             return;
         }
 
-        if (position == exitLocation)
+        if (position == exit)
         {
             var previous = tracks[position.X, position.Y];
-            tracks[position.X, position.Y] = new Track(from, exitLocation + new Int2(0, 1));
+            tracks[position.X, position.Y] = new Track(from, exitTo);
             solutions.Add((Track[,])tracks.Clone());
             tracks[position.X, position.Y] = previous;
             return;
@@ -65,11 +68,68 @@ public class PuzzleGenerator
                 var previous = tracks[position.X, position.Y];
 
                 tracks[position.X, position.Y] = step;
-                GenerateSolution(solutions, tracks, exitLocation, size, step.To, position);
+                GenerateSolution(solutions, tracks, size, step.To, position);
 
                 tracks[position.X, position.Y] = previous;
             }
         }
+    }
+
+    private void GenerateEntryAndExit(int size)
+    {
+        if (!_options.RandomizedEntry)
+        {
+            entry = new Int2(size - 1, size / 2);
+            entryFrom = new Int2(size, size / 2);
+        }
+        else
+        {
+            var fixedX = _random.Next(2) == 0;
+
+            var stuckToStart = _random.Next(2) == 0;
+            var first = stuckToStart ? 0 : size - 1;
+            var firstFrom = stuckToStart ? -1 : size;
+            var second = _random.Next(0, size - 1);
+
+            entry = new Int2(fixedX ? first : second, fixedX ? second : first);
+            entryFrom = new Int2(fixedX ? firstFrom : second, fixedX ? second : firstFrom);
+        }
+
+        if (!_options.RandomizedExit)
+        {
+            entry = new Int2(size - 1, size / 2);
+        }
+        else
+        {
+            Int2 location;
+            Int2 locationTo;
+            do
+            {
+                var fixedX = _random.Next(2) == 0;
+
+                var stuckToStart = _random.Next(2) == 0;
+                var first = stuckToStart ? 0 : size - 1;
+                var firstTo = stuckToStart ? -1 : size;
+                var second = _random.Next(0, size - 1);
+
+                location = new Int2(fixedX ? first : second, fixedX ? second : first);
+                locationTo = new Int2(fixedX ? firstTo : second, fixedX ? second : firstTo);
+            } while (location == entry);
+
+            exit = location;
+            exitTo = locationTo;
+        }
+    }
+
+    private int[] ShuffleSides()
+    {
+        int[] sides = [0, 1, 2];
+        for (int i = sides.Length - 1; i > 0; i--)
+        {
+            int j = _random.Next(0, i + 1);
+            (sides[j], sides[i]) = (sides[i], sides[j]);
+        }
+        return sides;
     }
 
     private static bool IsStepValid(Int2 to, Track[,] tracks, int size)
@@ -98,16 +158,4 @@ public class PuzzleGenerator
         }
         return result;
     }
-
-    private int[] ShuffleSides()
-    {
-        int[] sides = [0, 1, 2];
-        for (int i = sides.Length - 1; i > 0; i--)
-        {
-            int j = _random.Next(0, i + 1);
-            (sides[j], sides[i]) = (sides[i], sides[j]);
-        }
-        return sides;
-    }
-
 }

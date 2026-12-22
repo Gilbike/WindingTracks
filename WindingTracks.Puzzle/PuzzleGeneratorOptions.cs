@@ -7,7 +7,11 @@ public struct PuzzleGeneratorOptions
     /// </summary>
     public int StopAfter = 1024;
 
+    public bool RandomizedEntry = true;
+    public bool RandomizedExit = true;
+
     public PuzzleGeneratorOptions()
     {
     }
 }
+
