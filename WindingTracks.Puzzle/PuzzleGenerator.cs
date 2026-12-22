@@ -36,16 +36,17 @@ public class PuzzleGenerator
 
     private void GenerateSolution(List<Track[,]> solutions, Track[,] tracks, Int2 exitLocation, int size, Int2 position, Int2 from)
     {
-        if (position == exitLocation) // FIXME: this only works for when the exit is on the right side
+        if (position == exitLocation)
         {
+            var previous = tracks[position.X, position.Y];
             tracks[position.X, position.Y] = new Track(from, exitLocation + new Int2(0, 1));
-            solutions.Add(tracks);
+            solutions.Add((Track[,])tracks.Clone());
+            tracks[position.X, position.Y] = previous;
             return;
         }
 
-        // TODO: remove magic numbers
         var sides = ShuffleSides();
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < sides.Length; i++)
         {
             var side = sides[i];
             var direction = DirectionFromSide(from - position, side);
@@ -53,10 +54,12 @@ public class PuzzleGenerator
 
             if (IsStepValid(step.To, tracks, size))
             {
+                var previous = tracks[position.X, position.Y];
+
                 tracks[position.X, position.Y] = step;
-                var tracksBranch = new Track[size, size];
-                Array.Copy(tracks, tracksBranch, tracks.Length);
-                GenerateSolution(solutions, tracksBranch, exitLocation, size, step.To, position);
+                GenerateSolution(solutions, tracks, exitLocation, size, step.To, position);
+
+                tracks[position.X, position.Y] = previous;
             }
         }
     }
@@ -91,7 +94,7 @@ public class PuzzleGenerator
     private int[] ShuffleSides()
     {
         int[] sides = [0, 1, 2];
-        for (int i = 2; i > 0; i--)
+        for (int i = sides.Length - 1; i > 0; i--)
         {
             int j = _random.Next(0, i + 1);
             (sides[j], sides[i]) = (sides[i], sides[j]);
