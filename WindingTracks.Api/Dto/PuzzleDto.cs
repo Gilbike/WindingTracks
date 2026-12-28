@@ -34,46 +34,49 @@ public sealed record PuzzleDto
             result[r] = new PuzzleTrack[cols];
             for (int c = 0; c < cols; c++)
             {
-                if (tracks[r, c].IsEmpty)
+                var track = tracks[r, c];
+                if (track.IsEmpty)
                 {
                     result[r][c] = PuzzleTrack.Empty;
+                    continue;
+                }
+
+                var thisPosition = new Int2(r, c);
+                var fromDelta = track.From - thisPosition;
+                var toDelta = track.To - thisPosition;
+
+                int fromRow = Math.Sign(fromDelta.X);
+                int fromCol = Math.Sign(fromDelta.Y);
+                int toRow = Math.Sign(toDelta.X);
+                int toCol = Math.Sign(toDelta.Y);
+
+                // Vertical: one end is up (-1, 0), the other is down (+1, 0)
+                if (fromCol == 0 && toCol == 0 && fromRow != 0 && toRow != 0 && fromRow != toRow)
+                {
+                    result[r][c] = PuzzleTrack.Vertical;
+                }
+                // Horizontal: one end is left (0, -1), the other is right (0, +1)
+                else if (fromRow == 0 && toRow == 0 && fromCol != 0 && toCol != 0 && fromCol != toCol)
+                {
+                    result[r][c] = PuzzleTrack.Horizontal;
                 }
                 else
                 {
-                    var thisPosition = new Int2(r, c);
-                    var fromDelta = tracks[r, c].From - thisPosition;
-                    var toDelta = tracks[r, c].To - thisPosition;
+                    bool hasTop = (fromRow == -1 && fromCol == 0) || (toRow == -1 && toCol == 0);
+                    bool hasBottom = (fromRow == 1 && fromCol == 0) || (toRow == 1 && toCol == 0);
+                    bool hasLeft = (fromRow == 0 && fromCol == -1) || (toRow == 0 && toCol == -1);
+                    bool hasRight = (fromRow == 0 && fromCol == 1) || (toRow == 0 && toCol == 1);
 
-                    if (fromDelta.X != 0 && toDelta.X != 0)
+                    var trackType = (hasTop, hasBottom, hasLeft, hasRight) switch
                     {
-                        result[r][c] = PuzzleTrack.Vertical;
-                    }
-                    else if (fromDelta.Y != 0 && toDelta.Y != 0)
-                    {
-                        result[r][c] = PuzzleTrack.Horizontal;
-                    }
-                    else if (fromDelta.Y == 1 || toDelta.Y == 1) // points to right
-                    {
-                        if (fromDelta.X == 1 || toDelta.X == 1)
-                        {
-                            result[r][c] = PuzzleTrack.TopToRight;
-                        }
-                        else
-                        {
-                            result[r][c] = PuzzleTrack.BottomToRight;
-                        }
-                    }
-                    else if (fromDelta.Y == -1 || toDelta.Y == -1)
-                    {
-                        if (fromDelta.X == 1 || toDelta.X == 1)
-                        {
-                            result[r][c] = PuzzleTrack.LeftToTop;
-                        }
-                        else
-                        {
-                            result[r][c] = PuzzleTrack.LeftToBottom;
-                        }
-                    }
+                        (true, false, false, true) => PuzzleTrack.TopToRight,
+                        (false, true, false, true) => PuzzleTrack.BottomToRight,
+                        (true, false, true, false) => PuzzleTrack.LeftToTop,
+                        (false, true, true, false) => PuzzleTrack.LeftToBottom,
+                        _ => PuzzleTrack.Empty
+                    };
+
+                    result[r][c] = trackType;
                 }
             }
         }
