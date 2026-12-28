@@ -61,7 +61,7 @@ public class PuzzleGenerator
         {
             var side = sides[i];
             var direction = DirectionFromSide(from - position, side);
-            var step = new Track(position, position + direction);
+            var step = new Track(from, position + direction);
 
             if (IsStepValid(step.To, tracks, size) && solutions.Count < _options.StopAfter)
             {
