@@ -36,7 +36,7 @@ export default function TrackImage({ direction }: TrackImageProps) {
     };
 
     return (
-        <div className="w-full h-full bg-secondary aspect-square border-r border-b border-primary">
+        <div className="w-full h-full aspect-square">
             <Content />
         </div>
     );

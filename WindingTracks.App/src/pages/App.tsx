@@ -8,7 +8,7 @@ export default function App() {
     useEffect(() => {
         const fetchPuzzle = async () => {
             const response = await fetch(
-                "http://192.168.50.114:5207/api/puzzle",
+                `http://${import.meta.env.VITE_TRACK_API}/api/puzzle`,
             );
             const receivedPuzzle = await response.json();
 
@@ -25,9 +25,11 @@ export default function App() {
     return (
         <>
             <Puzzle
-                sizeX={puzzle.size}
-                sizeY={puzzle.size}
+                rows={puzzle.size}
+                columns={puzzle.size}
                 tracks={puzzle.tracks}
+                entry={puzzle.entry}
+                exit={puzzle.exit}
             />
         </>
     );
