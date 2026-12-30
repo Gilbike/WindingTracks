@@ -1,12 +1,20 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Track } from "../types";
 import TrackImage from "./TrackImage";
+import { Eraser, Pencil, TrainTrack, X } from "lucide-react";
+import ToggleButton from "./ToggleButton";
 
 interface PuzzleProps {
     tracks: Track[][];
+    sizeX: number;
+    sizeY: number;
 }
 
-export function Puzzle({ tracks }: PuzzleProps) {
+export function Puzzle({ tracks, sizeX, sizeY }: PuzzleProps) {
+    type Tool = "track" | "note" | "eraser" | "crossout";
+
+    const [tool, setTool] = useState<Tool>("note");
+
     const rowCounts = useMemo(() => {
         const counts = [0, 0, 0, 0, 0];
         for (let i = 0; i < 5; i++) {
@@ -28,17 +36,27 @@ export function Puzzle({ tracks }: PuzzleProps) {
     }, [tracks]);
 
     return (
-        <div className="border border-secondary pl-1 pt-1 pr-2 pb-2 mt-4 mx-4 md:mx-auto md:w-[calc(100dvh-2rem)]">
-            <div className="overflow-hidden grid grid-cols-[2rem_repeat(5,minmax(0,1fr))] grid-rows-[2rem_repeat(5,minmax(0,1fr))]">
+        <div className="rounded-xl bg-secondary/60 p-4 m-4 md:mx-auto max-h-[calc(100dvh-2rem)] w-auto aspect-square flex flex-col justify-between">
+            <div
+                style={{
+                    display: "grid",
+                    gridTemplateRows: `2rem repeat(${sizeY}, minmax(0, 1fr))`,
+                    gridTemplateColumns: `2rem repeat(${sizeY}, minmax(0, 1fr))`,
+                }}
+                className="max-h-[80dvh] w-fit mx-auto"
+            >
                 <div></div>
-                {colCounts.map((count) => (
-                    <p className="text-center self-center font-bold text-2xl">
-                        {count}
+                {colCounts.map((col, index) => (
+                    <p
+                        key={`colnum-${index}`}
+                        className="font-bold text-center text-2xl"
+                    >
+                        {col}
                     </p>
                 ))}
                 {tracks.map((row, rowIndex) => (
                     <>
-                        <p className="text-center self-center font-bold text-2xl">
+                        <p className="font-bold text-center text-2xl place-self-center">
                             {rowCounts[rowIndex]}
                         </p>
                         {row.map((item, colIndex) => (
@@ -49,6 +67,40 @@ export function Puzzle({ tracks }: PuzzleProps) {
                         ))}
                     </>
                 ))}
+            </div>
+            {/* <div className="overflow-hidden grid grid-cols-5 grid-rows-5 border-l border-t border-primary max-h-[80dvh] aspect-square w-fit mx-auto">
+                {tracks.map((row, rowIndex) => (
+                    <>
+                        {row.map((item, colIndex) => (
+                            <TrackImage
+                                key={`${rowIndex}-${colIndex}`}
+                                direction={item}
+                            />
+                        ))}
+                    </>
+                ))}
+            </div> */}
+            <div className="flex flex-row items-center justify-evenly mt-2">
+                <ToggleButton
+                    onClick={() => setTool("note")}
+                    enabled={tool === "note"}
+                    icon={<Pencil />}
+                />
+                <ToggleButton
+                    onClick={() => setTool("track")}
+                    enabled={tool === "track"}
+                    icon={<TrainTrack />}
+                />
+                <ToggleButton
+                    onClick={() => setTool("crossout")}
+                    enabled={tool === "crossout"}
+                    icon={<X />}
+                />
+                <ToggleButton
+                    onClick={() => setTool("eraser")}
+                    enabled={tool === "eraser"}
+                    icon={<Eraser />}
+                />
             </div>
         </div>
     );

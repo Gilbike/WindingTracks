@@ -1,13 +1,40 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Dosis";
+  src: url("assets/Dosis-Regular.ttf");
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dosis";
+  src: url("assets/Dosis-Bold.ttf");
+  font-style: normal;
+  font-weight: bold;
+  font-display: swap;
+}
+
 @theme {
     --color-background: #FCE8E8;
     --color-primary: #B81414;
     --color-secondary: #FAD1D1;
+
+    --font-dosis: 'Dosis', sans-serif, system-ui;
+
+    --shadow-3d: inset 0px -6px 1px 0px rgba(0, 0, 0, 0.25);
 }
 
 @layer base {
     body {
+        font-family: var(--font-dosis);
         background-color: var(--color-background);
     }
+}
+
+.puzzle-grid {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    grid-template-rows: 2rem 1fr;
 }

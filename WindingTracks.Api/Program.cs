@@ -16,12 +16,7 @@ builder.Services.AddCors(options =>
         policy
             .SetIsOriginAllowed(origin =>
             {
-                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-                {
-                    return false;
-                }
-
-                return uri.IsLoopback;
+                return true;
             })
             .AllowAnyHeader()
             .AllowAnyMethod()

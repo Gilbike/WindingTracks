@@ -25,7 +25,7 @@ export default function TrackImage({ direction }: TrackImageProps) {
         } else {
             return (
                 <img
-                    className="w-full h-full"
+                    className="w-full h-full overflow-hidden aspect-square"
                     style={{
                         transform: `rotate(${rotations[direction]})`,
                     }}
@@ -36,7 +36,7 @@ export default function TrackImage({ direction }: TrackImageProps) {
     };
 
     return (
-        <div className="w-full h-full bg-secondary">
+        <div className="w-full h-full bg-secondary aspect-square border-r border-b border-primary">
             <Content />
         </div>
     );

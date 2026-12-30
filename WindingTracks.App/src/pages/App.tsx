@@ -7,7 +7,9 @@ export default function App() {
 
     useEffect(() => {
         const fetchPuzzle = async () => {
-            const response = await fetch("http://localhost:5207/api/puzzle");
+            const response = await fetch(
+                "http://192.168.50.114:5207/api/puzzle",
+            );
             const receivedPuzzle = await response.json();
 
             setPuzzle(receivedPuzzle);
@@ -22,7 +24,11 @@ export default function App() {
 
     return (
         <>
-            <Puzzle tracks={puzzle.tracks} />
+            <Puzzle
+                sizeX={puzzle.size}
+                sizeY={puzzle.size}
+                tracks={puzzle.tracks}
+            />
         </>
     );
 }
