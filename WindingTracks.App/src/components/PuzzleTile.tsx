@@ -2,6 +2,7 @@ import { TrainTrack, X } from "lucide-react";
 import usePuzzle from "../hooks/usePuzzle";
 import TrackImage from "./TrackImage";
 import type { Track } from "../types";
+import type { PuzzleTrackTool } from "../contexts/PuzzleContext";
 
 interface PuzzleTileProps {
     row: number;
@@ -9,14 +10,14 @@ interface PuzzleTileProps {
 }
 
 export default function PuzzleTile({ row, column }: PuzzleTileProps) {
-    const trackOrder: Track[] = [
-        "Vertical",
-        "Horizontal",
-        "BottomToRight",
-        "TopToRight",
-        "LeftToTop",
-        "LeftToBottom",
-    ];
+    const trackTool: Record<PuzzleTrackTool, Track> = {
+        "track-v": "Vertical",
+        "track-h": "Horizontal",
+        "track-br": "BottomToRight",
+        "track-tr": "TopToRight",
+        "track-tl": "LeftToTop",
+        "track-bl": "LeftToBottom",
+    };
 
     const { tiles, setTile, selectedTool } = usePuzzle();
 
@@ -44,21 +45,17 @@ export default function PuzzleTile({ row, column }: PuzzleTileProps) {
         if (selectedTool == "note") {
             if (thisTile.type != "empty") return;
             setTile(row, column, { type: "noted" });
-        } else if (selectedTool == "track") {
-            if (thisTile.type == "crossedout") return;
-            let trackIndex = -1;
-            if (thisTile.type == "track") {
-                trackIndex = trackOrder.indexOf(thisTile.direction);
-            }
-            setTile(row, column, {
-                type: "track",
-                direction: trackOrder[(trackIndex + 1) % trackOrder.length],
-            });
         } else if (selectedTool == "crossout") {
             if (thisTile.type != "empty") return;
             setTile(row, column, { type: "crossedout" });
         } else if (selectedTool == "eraser") {
             setTile(row, column, { type: "empty" });
+        } else {
+            if (thisTile.type == "crossedout") return;
+            setTile(row, column, {
+                type: "track",
+                direction: trackTool[selectedTool],
+            });
         }
     };
 

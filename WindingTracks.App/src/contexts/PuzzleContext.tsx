@@ -1,13 +1,20 @@
 import { createContext } from "react";
 import type { Track } from "../types";
 
-export type PuzzleTool = "note" | "track" | "crossout" | "eraser";
+export type PuzzleTrackTool =
+    | "track-h"
+    | "track-v"
+    | "track-bl"
+    | "track-br"
+    | "track-tl"
+    | "track-tr";
+export type PuzzleTool = "note" | "crossout" | "eraser" | PuzzleTrackTool;
 
 type EmptyPuzzleTileState = { type: "empty" };
 type FixedPuzzleTileState = { type: "fixed"; direction: Track };
 type CrossedOutPuzzleTileState = { type: "crossedout" };
 type NotedPuzzleTileState = { type: "noted" };
-type TrackPuzzleTileState = { type: "track"; direction: Track };
+export type TrackPuzzleTileState = { type: "track"; direction: Track };
 
 export type PuzzleTileState =
     | EmptyPuzzleTileState
@@ -17,6 +24,9 @@ export type PuzzleTileState =
     | TrackPuzzleTileState;
 
 interface PuzzleContextData {
+    tool: { get: () => PuzzleTool; set: (tool: PuzzleTool) => void };
+    completed: boolean;
+
     size: { rows: number; columns: number };
     columnCounts: number[];
     rowCounts: number[];
@@ -41,4 +51,9 @@ export const PuzzleContext = createContext<PuzzleContextData>({
         _column: number,
         _state: PuzzleTileState,
     ): void {},
+    tool: {
+        get: () => "note",
+        set: (tool: PuzzleTool) => {},
+    },
+    completed: false,
 });

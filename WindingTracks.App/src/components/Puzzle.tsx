@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ApiPuzzle, Track } from "../types";
-import { Eraser, Pencil, TrainTrack, X } from "lucide-react";
-import ToggleButton from "./ToggleButton";
 import PuzzleTile from "./PuzzleTile";
 import {
     PuzzleContext,
     type PuzzleTileState,
     type PuzzleTool,
+    type TrackPuzzleTileState,
 } from "../contexts/PuzzleContext";
-import TrackImage from "./TrackImage";
+import PuzzleToolbar from "./PuzzleToolbar";
+import ReactConfetti from "react-confetti";
 
 interface PuzzleProps {
     tracks: Track[][];
@@ -39,6 +39,21 @@ export function Puzzle({ tracks, rows, columns, entry, exit }: PuzzleProps) {
 
     const [tool, setTool] = useState<PuzzleTool>("note");
     const [tiles, setTiles] = useState<PuzzleTileState[][]>(emptyTracks);
+    const [completed, setCompleted] = useState(false);
+
+    useEffect(() => {
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < columns; c++) {
+                const translatedTile =
+                    tiles[r][c].type == "track" || tiles[r][c].type == "fixed"
+                        ? (tiles[r][c] as TrackPuzzleTileState).direction
+                        : "Empty";
+                if (tracks[r][c] != translatedTile) return;
+            }
+        }
+
+        setCompleted(true);
+    }, [tiles]);
 
     useEffect(() => {
         setTiles(emptyTracks);
@@ -77,6 +92,7 @@ export function Puzzle({ tracks, rows, columns, entry, exit }: PuzzleProps) {
     return (
         <PuzzleContext.Provider
             value={{
+                tool: { get: () => tool, set: setTool },
                 columnCounts: colCounts,
                 rowCounts,
                 selectedTool: tool,
@@ -84,16 +100,27 @@ export function Puzzle({ tracks, rows, columns, entry, exit }: PuzzleProps) {
                 solution: tracks,
                 tiles: tiles,
                 setTile,
+                completed,
             }}
         >
-            <div className="rounded-xl bg-secondary/60 md:p-4 pr-2 pb-4 m-2 md:mx-auto max-h-[calc(100dvh-2rem)] w-auto aspect-square flex flex-col justify-between">
+            <div className="relative rounded-xl bg-secondary/60 md:p-4 pr-2 pb-4 m-2 md:mx-auto max-h-[calc(100dvh-2rem)] w-auto aspect-square flex not-md:flex-col justify-between md:items-start">
+                {completed && (
+                    <div className="overflow-hidden text-white font-bold text-4xl absolute flex items-center justify-center top-0 left-0 z-50 w-full h-full bg-[color-mix(in_srgb,var(--color-primary)_60%,black_40%)]/90 rounded-xl">
+                        Completed 🎉
+                        <ReactConfetti
+                            numberOfPieces={500}
+                            gravity={0.3}
+                            initialVelocityY={50}
+                        />
+                    </div>
+                )}
                 <div
                     style={{
                         display: "grid",
                         gridTemplateRows: `2rem repeat(${columns}, minmax(0, 1fr))`,
                         gridTemplateColumns: `2rem repeat(${columns}, minmax(0, 1fr))`,
                     }}
-                    className="max-h-[80dvh] h-full mx-auto"
+                    className="max-h-[60dvh] h-full mx-auto"
                 >
                     <div></div>
                     {colCounts.map((col, index) => (
@@ -105,7 +132,7 @@ export function Puzzle({ tracks, rows, columns, entry, exit }: PuzzleProps) {
                         </p>
                     ))}
                     {tracks.map((row, rowIndex) => (
-                        <>
+                        <Fragment key={`row-${rowIndex}`}>
                             <p
                                 key={`rownum-${rowIndex}`}
                                 className="font-bold text-center text-2xl place-self-center"
@@ -119,31 +146,10 @@ export function Puzzle({ tracks, rows, columns, entry, exit }: PuzzleProps) {
                                     key={`${rowIndex}-${colIndex}`}
                                 />
                             ))}
-                        </>
+                        </Fragment>
                     ))}
                 </div>
-                <div className="flex flex-row items-center justify-evenly mt-2">
-                    <ToggleButton
-                        onClick={() => setTool("note")}
-                        enabled={tool === "note"}
-                        icon={<Pencil />}
-                    />
-                    <ToggleButton
-                        onClick={() => setTool("track")}
-                        enabled={tool === "track"}
-                        icon={<TrainTrack />}
-                    />
-                    <ToggleButton
-                        onClick={() => setTool("crossout")}
-                        enabled={tool === "crossout"}
-                        icon={<X />}
-                    />
-                    <ToggleButton
-                        onClick={() => setTool("eraser")}
-                        enabled={tool === "eraser"}
-                        icon={<Eraser />}
-                    />
-                </div>
+                <PuzzleToolbar />
             </div>
         </PuzzleContext.Provider>
     );
